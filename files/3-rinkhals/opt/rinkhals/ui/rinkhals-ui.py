@@ -8,6 +8,7 @@ import lvgl as lv
 import lvgl_rinkhals as lvr
 
 from common import *
+import web_browser
 
 
 cache_items = {}
@@ -272,6 +273,12 @@ class RinkhalsUiApp(BaseApp):
             button_settings.set_style_text_color(lvr.COLOR_DANGER, lv.STATE.DEFAULT)
             button_settings.add_event_cb(lambda e: self.show_screen(self.screen_advanced), lv.EVENT_CODE.CLICKED, None)
 
+            # Third row: Web (lightweight touchscreen browser)
+            button_web = lvr.button(self.screen_main)
+            button_web.set_width(lv.pct(100))
+            button_web.set_text('Web')
+            button_web.add_event_cb(lambda e: self.show_web(), lv.EVENT_CODE.CLICKED, None)
+
         # fireworks_shown = get_app_property('rinkhals_ui', 'fireworks_shown')
         # if not fireworks_shown or fireworks_shown.lower() != 'true':
         #     set_app_property('rinkhals_ui', 'fireworks_shown', 'True')
@@ -457,6 +464,11 @@ class RinkhalsUiApp(BaseApp):
                 panel_buttons = lvr.panel(self.screen_advanced, flex_flow=lv.FLEX_FLOW.COLUMN)
                 panel_buttons.set_size(lv.pct(100), lv.pct(100))
 
+                button_web = lvr.button(panel_buttons)
+                button_web.set_width(lv.pct(100))
+                button_web.set_text('Web')
+                button_web.add_event_cb(lambda e: self.show_web(), lv.EVENT_CODE.CLICKED, None)
+
                 MUTE_SOUNDS_FILE = '/useremain/rinkhals/.mute-sounds'
 
                 panel_sounds = lvr.panel(panel_buttons)
@@ -509,6 +521,8 @@ class RinkhalsUiApp(BaseApp):
                 button_disable.add_event_cb(lambda e: self.show_text_dialog('Are you sure you want\nto disable Rinkhals?\n\nYou will need to reinstall\nRinkhals to start it again', action='Yes', action_color=lvr.COLOR_DANGER, callback=lambda: self.disable_rinkhals()), lv.EVENT_CODE.CLICKED, None)
 
         with lvr.lock():
+            self.layout_web()
+        with lvr.lock():
             self.layout_ota()
         with lvr.lock():
             self.layout_ota_rinkhals()
@@ -530,6 +544,142 @@ class RinkhalsUiApp(BaseApp):
                 self.modal_text_input.set_style_bg_color(lvr.COLOR_BACKGROUND, lv.STATE.DEFAULT)
                 self.modal_text_input.set_style_bg_opa(lv.OPA.COVER, lv.STATE.DEFAULT)
                 self.modal_text_input.panel_content = None
+
+
+    def layout_web(self):
+        self.web_history = []
+        self.web_current_url = ''
+        self.screen_web = lvr.panel(self.root_screen)
+        if not self.screen_web:
+            return
+        self.screen_web.add_flag(lv.OBJ_FLAG.HIDDEN)
+        self.screen_web.set_size(lv.pct(100), lv.pct(100))
+        self.screen_web.set_style_pad_all(0, lv.STATE.DEFAULT)
+        self.screen_web.set_style_pad_top(lvr.get_title_bar_height(), lv.STATE.DEFAULT)
+        self.screen_web.set_flex_flow(lv.FLEX_FLOW.COLUMN)
+
+        title_bar = lvr.title_bar(self.screen_web)
+        title_bar.add_flag(lv.OBJ_FLAG.IGNORE_LAYOUT)
+        title_bar.set_y(-lvr.get_title_bar_height())
+        icon_back = lvr.button_icon(title_bar)
+        icon_back.set_align(lv.ALIGN.LEFT_MID)
+        icon_back.set_text('\ue5c4')
+        icon_back.add_event_cb(lambda e: self.show_screen(self.screen_main), lv.EVENT_CODE.CLICKED, None)
+        title = lvr.title(title_bar)
+        title.set_text('Web')
+        title.center()
+
+        # Address bar: tap to type an address or search words
+        self.screen_web.button_address = lvr.button(self.screen_web)
+        self.screen_web.button_address.set_width(lv.pct(100))
+        self.screen_web.button_address.set_text('Tap to enter address')
+        self.screen_web.button_address.add_event_cb(
+            lambda e: self.show_input_text_dialog('Web address', self.web_current_url, False,
+                                                  select_callback=lambda value: self.web_navigate(value)),
+            lv.EVENT_CODE.CLICKED, None)
+
+        # Navigation row: Back | Reload | Home
+        panel_nav = lvr.panel(self.screen_web, flex_flow=lv.FLEX_FLOW.ROW)
+        panel_nav.set_width(lv.pct(100))
+        panel_nav.set_style_pad_all(0, lv.STATE.DEFAULT)
+        panel_nav.set_style_pad_column(lvr.get_global_margin(), lv.STATE.DEFAULT)
+        button_back = lvr.button(panel_nav)
+        button_back.set_flex_grow(1)
+        button_back.set_text('Back')
+        button_back.add_event_cb(lambda e: self.web_back(), lv.EVENT_CODE.CLICKED, None)
+        button_reload = lvr.button(panel_nav)
+        button_reload.set_flex_grow(1)
+        button_reload.set_text('Reload')
+        button_reload.add_event_cb(lambda e: self.web_navigate(self.web_current_url, push_history=False), lv.EVENT_CODE.CLICKED, None)
+        button_home = lvr.button(panel_nav)
+        button_home.set_flex_grow(1)
+        button_home.set_text('Home')
+        button_home.add_event_cb(lambda e: self.web_show_bookmarks(), lv.EVENT_CODE.CLICKED, None)
+
+        self.screen_web.label_status = lvr.subtitle(self.screen_web)
+        self.screen_web.label_status.set_width(lv.pct(100))
+        self.screen_web.label_status.set_long_mode(lv.LABEL_LONG_MODE.WRAP)
+        self.screen_web.label_status.set_text('Lightweight reader: text, headings, links and images. No JavaScript.')
+
+        self.screen_web.panel_content = lvr.panel(self.screen_web, flex_flow=lv.FLEX_FLOW.COLUMN)
+        self.screen_web.panel_content.set_width(lv.pct(100))
+        self.screen_web.panel_content.set_flex_grow(1)
+        self.web_show_bookmarks()
+
+    def show_web(self):
+        if not getattr(self, 'screen_web', None):
+            return
+        self.show_screen(self.screen_web)
+    def web_show_bookmarks(self):
+        if not getattr(self, 'screen_web', None):
+            return
+        self.web_current_url = ''
+        self.screen_web.button_address.set_text('Tap to enter address')
+        self.screen_web.label_status.set_text('Bookmarks - or tap the address bar and type an address / search words')
+        panel = self.screen_web.panel_content
+        panel.clean()
+        for name, url in web_browser.BOOKMARKS:
+            button = lvr.button(panel)
+            button.set_width(lv.pct(100))
+            button.set_text(name)
+            button.add_event_cb(lambda e, url=url: self.web_navigate(url), lv.EVENT_CODE.CLICKED, None)
+    def web_back(self):
+        if getattr(self, 'web_history', None):
+            url = self.web_history.pop()
+            self.web_navigate(url, push_history=False)
+        else:
+            self.web_show_bookmarks()
+    def web_navigate(self, url, push_history=True):
+        if not getattr(self, 'screen_web', None) or not url:
+            return
+        url = web_browser.normalize_url(url)
+        if push_history and self.web_current_url and self.web_current_url != url:
+            self.web_history.append(self.web_current_url)
+            self.web_history = self.web_history[-20:]
+        self.web_current_url = url
+        self.screen_web.button_address.set_text(ellipsis(url, 42))
+        self.screen_web.label_status.set_text('Loading...')
+        self.screen_web.panel_content.clean()
+        def load():
+            page = web_browser.fetch_page(url)
+            with lvr.lock():
+                if self.web_current_url == url:
+                    self.web_render(page)
+        run_async(load)
+    def web_render(self, page):
+        panel = self.screen_web.panel_content
+        panel.clean()
+        if page.get('error'):
+            self.screen_web.label_status.set_text('Could not load page')
+            label = lvr.label(panel)
+            label.set_width(lv.pct(100))
+            label.set_long_mode(lv.LABEL_LONG_MODE.WRAP)
+            label.set_text(page['error'])
+            return
+        self.web_current_url = page.get('url') or self.web_current_url
+        self.screen_web.button_address.set_text(ellipsis(self.web_current_url, 42))
+        self.screen_web.label_status.set_text(page.get('title') or self.web_current_url)
+        for block in page.get('blocks', []):
+            if block['type'] == 'link':
+                button = lvr.button(panel)
+                button.set_width(lv.pct(100))
+                button.set_text(ellipsis(block['text'], 60))
+                button.add_event_cb(lambda e, href=block['href']: self.web_navigate(href), lv.EVENT_CODE.CLICKED, None)
+            elif block['type'] == 'image':
+                button = lvr.button(panel)
+                button.set_width(lv.pct(100))
+                button.set_text('[Image] ' + ellipsis(block['text'], 50))
+                button.add_event_cb(lambda e, href=block['href']: self.web_navigate(href), lv.EVENT_CODE.CLICKED, None)
+            elif block['type'] == 'heading':
+                label = lvr.title(panel)
+                label.set_width(lv.pct(100))
+                label.set_long_mode(lv.LABEL_LONG_MODE.WRAP)
+                label.set_text(block['text'])
+            else:
+                label = lvr.label(panel)
+                label.set_width(lv.pct(100))
+                label.set_long_mode(lv.LABEL_LONG_MODE.WRAP)
+                label.set_text(block['text'])
 
     def show_screen(self, screen):
         if screen is None:
