@@ -11,21 +11,40 @@ def get_title_bar_height(): return lv.dpx(65)
 def get_large_button_height(): return lv.dpx(130)
 
 # Colors and gradients
-COLOR_PRIMARY = lv.color_make(0, 230, 180)  # Rinkhals Custom accent
-COLOR_BACKGROUND = lv.color_make(0, 18, 48)  # Rinkhals Custom deep navy
-COLOR_TEXT = lv.color_white()
-COLOR_SECONDARY = lv.color_make(0, 160, 255)
+# Rinkhals Custom: selectable backgrounds (Manage apps > Rinkhals Custom),
+# generated programmatically from backgrounds.py palettes.
+try:
+    from backgrounds import get_background, load_background_name
+    BACKGROUND_NAME, _theme = get_background(load_background_name())
+except Exception:
+    BACKGROUND_NAME, _theme = 'custom-navy', {
+        'background': (0, 18, 48), 'background_to': (0, 64, 96),
+        'primary': (0, 230, 180), 'secondary': (0, 160, 255),
+        'text': (255, 255, 255), 'subtitle': (170, 220, 255),
+        'title_bar': (0, 10, 32), 'radius': 2, 'border_width': 3,
+    }
+
+def _color(rgb): return lv.color_make(*rgb)
+
+COLOR_PRIMARY = _color(_theme['primary'])
+COLOR_BACKGROUND = _color(_theme['background'])
+COLOR_BACKGROUND_TO = _color(_theme['background_to'])
+COLOR_TEXT = _color(_theme['text'])
+COLOR_SECONDARY = _color(_theme['secondary'])
 COLOR_DANGER = lv.color_make(255, 64, 64)
-COLOR_SUBTITLE = lv.color_make(170, 220, 255)
+COLOR_SUBTITLE = _color(_theme['subtitle'])
+COLOR_TITLE_BAR = _color(_theme['title_bar'])
 COLOR_DISABLED = lv.color_make(176, 176, 176)
 COLOR_SHADOW = lv.color_make(96, 96, 96)
 COLOR_DEBUG = lv.color_make(255, 0, 255)
+BUTTON_RADIUS = _theme.get('radius', 2)
+BUTTON_BORDER_WIDTH = _theme.get('border_width', 3)
 
 gradient_background = lv.grad_dsc()
 if gradient_background:
     colors = [
         COLOR_BACKGROUND,
-        lv.color_mix(COLOR_BACKGROUND, COLOR_PRIMARY, 224)
+        COLOR_BACKGROUND_TO
     ]
     gradient_background.init_stops(colors, None, None, len(colors))
     gradient_background.linear_init(lv.pct(0), lv.pct(0), lv.pct(100), lv.pct(50), lv.GRAD_EXTEND.PAD)
@@ -94,10 +113,10 @@ def get_style_button():
     style_button.set_bg_opa(lv.OPA.COVER)
     style_button.set_bg_color(lv.color_lighten(COLOR_BACKGROUND, 24))
     style_button.set_border_color(lv.color_lighten(COLOR_BACKGROUND, 72))
-    style_button.set_border_width(3)
+    style_button.set_border_width(BUTTON_BORDER_WIDTH)
     style_button.set_border_side(lv.BORDER_SIDE.FULL)
     style_button.set_shadow_width(0)
-    style_button.set_radius(lv.dpx(2))
+    style_button.set_radius(lv.dpx(BUTTON_RADIUS))
     style_button.set_pad_hor(lv.dpx(10))
     style_button.set_min_width(lv.dpx(65))
     style_button.set_width(lv.SIZE_CONTENT)
@@ -128,7 +147,7 @@ def get_style_title_bar():
     style_title_bar.set_height(get_title_bar_height() + 2)
     style_title_bar.set_width(lv.pct(100))
     style_title_bar.set_bg_opa(lv.OPA.COVER)
-    style_title_bar.set_bg_color(lv.color_make(0, 10, 32))
+    style_title_bar.set_bg_color(COLOR_TITLE_BAR)
     style_title_bar.set_border_side(lv.BORDER_SIDE.BOTTOM)
     style_title_bar.set_border_color(COLOR_PRIMARY)
     style_title_bar.set_border_width(3)
@@ -142,7 +161,7 @@ def get_style_checkbox():
     style_checkbox.set_border_width(1)
     style_checkbox.set_min_width(0)
     style_checkbox.set_text_font(get_font_icon())
-    style_checkbox.set_radius(lv.dpx(2))
+    style_checkbox.set_radius(lv.dpx(BUTTON_RADIUS))
     return style_checkbox
 def get_style_tag():
     style_tag = lv.style()
@@ -170,9 +189,9 @@ def get_style_modal():
     style_modal = lv.style()
     style_modal.set_bg_color(COLOR_BACKGROUND)
     style_modal.set_bg_opa(lv.OPA.COVER)
-    style_modal.set_radius(2)
+    style_modal.set_radius(BUTTON_RADIUS)
     style_modal.set_border_color(COLOR_PRIMARY)
-    style_modal.set_border_width(3)
+    style_modal.set_border_width(BUTTON_BORDER_WIDTH)
     style_modal.set_pad_all(lv.dpx(20))
     return style_modal
 

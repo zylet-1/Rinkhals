@@ -7,7 +7,16 @@ A custom fork of [rinkhals-community/Rinkhals](https://github.com/rinkhals-commu
 - **Rinkhals branding everywhere Rinkhals draws the screen**: the startup splash shows the Rinkhals logo, and all LVGL screens (installer, Manage apps, App Store, updates, tools) use a custom deep-navy theme with a cyan-green accent, square buttons with thick borders and an accent title bar.
 - **No "Anycubic" text on Rinkhals screens**: model names are shown as e.g. "Kobra 3 V2" and the stock firmware section is labelled "Stock firmware".
 - **Unlocked by default**: SSH and ADB start with the system, and the key apps are enabled out of the box - Moonraker, Mainsail, Fluidd, Remote display (VNC/noVNC), hostname/mDNS discovery, camera streamer (monitor) and the Rinkhals web/App Store. Heavier optional apps stay one tap away in Manage apps, because the printer CPU/RAM is weak and enabling literally everything at once causes slowdowns.
+- **Selectable screen backgrounds**: Manage apps > Rinkhals Custom > Screen background - `custom-navy` (default), `geometry-dash`, `geometry-dash-christmas`, `neon-night`, `minecraft` and `clean-light`. Backgrounds are generated programmatically from color palettes (`ui/backgrounds.py`, previews via `scripts/generate_backgrounds.py`), no third-party artwork. The choice applies after restarting the Rinkhals UI / printer.
+- **Unlocked G-code commands**: `[respond]` (M118/RESPOND), `[pause_resume]` (PAUSE/RESUME), `[exclude_object]` (EXCLUDE_OBJECT, with Moonraker object processing on), `[gcode_arcs]` (G2/G3), plus macros `BEEP` (M300 buzzer), `PARK`, `HOME_ALL`, `HEAT_PLA`, `HEAT_PETG`, `COOLDOWN`, `LOAD_FILAMENT`, `UNLOAD_FILAMENT`, `M600` (filament change), `PID_EXTRUDER`, `PID_BED`, `MESH_CALIBRATE` and `MESH_CLEAR`. Moonraker also trusts the Tailscale CGNAT range (`100.64.0.0/10`) so the printer works from your own tailnet without a login.
 - Everything else (apps system, OTA updates, stock features) works as upstream.
+
+## Safety limits (what stays locked, on purpose)
+
+- Stock temperature/velocity limits are untouched; the macros cap themselves (extruder max 260 °C, bed max 110 °C, beep max 2 s).
+- `FORCE_MOVE` stays disabled (`enable_force_move: False`) - it bypasses homing and can crash the toolhead.
+- G-code shell commands are **not** enabled: anyone who can send G-code could otherwise run arbitrary commands on the printer. Use SSH instead.
+- Never port-forward Moonraker/SSH to the public internet; LAN and your own Tailscale tailnet only.
 
 ## Honest limits
 
