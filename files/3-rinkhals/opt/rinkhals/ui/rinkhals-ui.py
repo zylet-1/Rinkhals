@@ -40,7 +40,7 @@ lvr.set_debug_rendering(DEBUG_RENDERING)
 if USING_SIMULATOR:
     PrinterInfo.simulate(
         model_code='KS1',
-        model='Anycubic Kobra',
+        model='Kobra',
         rinkhals_version='20250617_01',
         system_version='1.2.3.4',
     )
@@ -66,7 +66,7 @@ if USING_SIMULATOR:
 if USING_SIMULATOR:
     RINKHALS_HOME = f'{RINKHALS_ROOT}/../4-apps/home/rinkhals'
     RINKHALS_VERSION = 'dev'
-    KOBRA_MODEL = 'Anycubic Kobra'
+    KOBRA_MODEL = 'Kobra'
     KOBRA_MODEL_CODE = 'K3'
     KOBRA_VERSION = '1.2.3.4'
 

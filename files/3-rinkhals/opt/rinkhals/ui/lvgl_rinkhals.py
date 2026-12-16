@@ -11,12 +11,12 @@ def get_title_bar_height(): return lv.dpx(65)
 def get_large_button_height(): return lv.dpx(130)
 
 # Colors and gradients
-COLOR_PRIMARY = lv.color_make(0, 128, 255)
-COLOR_BACKGROUND = lv.palette_darken(lv.PALETTE.GREY, 4)
+COLOR_PRIMARY = lv.color_make(0, 230, 180)  # Rinkhals Custom accent
+COLOR_BACKGROUND = lv.color_make(0, 18, 48)  # Rinkhals Custom deep navy
 COLOR_TEXT = lv.color_white()
-COLOR_SECONDARY = lv.color_make(96, 96, 96)
+COLOR_SECONDARY = lv.color_make(0, 160, 255)
 COLOR_DANGER = lv.color_make(255, 64, 64)
-COLOR_SUBTITLE = lv.color_make(160, 160, 160)
+COLOR_SUBTITLE = lv.color_make(170, 220, 255)
 COLOR_DISABLED = lv.color_make(176, 176, 176)
 COLOR_SHADOW = lv.color_make(96, 96, 96)
 COLOR_DEBUG = lv.color_make(255, 0, 255)
@@ -94,10 +94,10 @@ def get_style_button():
     style_button.set_bg_opa(lv.OPA.COVER)
     style_button.set_bg_color(lv.color_lighten(COLOR_BACKGROUND, 24))
     style_button.set_border_color(lv.color_lighten(COLOR_BACKGROUND, 72))
-    style_button.set_border_width(1)
+    style_button.set_border_width(3)
     style_button.set_border_side(lv.BORDER_SIDE.FULL)
     style_button.set_shadow_width(0)
-    style_button.set_radius(lv.dpx(8))
+    style_button.set_radius(lv.dpx(2))
     style_button.set_pad_hor(lv.dpx(10))
     style_button.set_min_width(lv.dpx(65))
     style_button.set_width(lv.SIZE_CONTENT)
@@ -127,7 +127,11 @@ def get_style_title_bar():
     style_title_bar = lv.style()
     style_title_bar.set_height(get_title_bar_height() + 2)
     style_title_bar.set_width(lv.pct(100))
-    style_title_bar.set_bg_opa(lv.OPA.TRANSP)
+    style_title_bar.set_bg_opa(lv.OPA.COVER)
+    style_title_bar.set_bg_color(lv.color_make(0, 10, 32))
+    style_title_bar.set_border_side(lv.BORDER_SIDE.BOTTOM)
+    style_title_bar.set_border_color(COLOR_PRIMARY)
+    style_title_bar.set_border_width(3)
     style_title_bar.set_pad_all(0)
     return style_title_bar
 def get_style_checkbox():
@@ -138,7 +142,7 @@ def get_style_checkbox():
     style_checkbox.set_border_width(1)
     style_checkbox.set_min_width(0)
     style_checkbox.set_text_font(get_font_icon())
-    style_checkbox.set_radius(lv.dpx(8))
+    style_checkbox.set_radius(lv.dpx(2))
     return style_checkbox
 def get_style_tag():
     style_tag = lv.style()
@@ -166,7 +170,9 @@ def get_style_modal():
     style_modal = lv.style()
     style_modal.set_bg_color(COLOR_BACKGROUND)
     style_modal.set_bg_opa(lv.OPA.COVER)
-    style_modal.set_radius(8)
+    style_modal.set_radius(2)
+    style_modal.set_border_color(COLOR_PRIMARY)
+    style_modal.set_border_width(3)
     style_modal.set_pad_all(lv.dpx(20))
     return style_modal
 

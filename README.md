@@ -1,3 +1,24 @@
+# Rinkhals Custom (zylet-1 fork, `custom` branch)
+
+A custom fork of [rinkhals-community/Rinkhals](https://github.com/rinkhals-community/Rinkhals) that turns the printer into a Rinkhals-branded system from the first boot screen.
+
+## What this fork changes
+
+- **Rinkhals branding everywhere Rinkhals draws the screen**: the startup splash shows the Rinkhals logo, and all LVGL screens (installer, Manage apps, App Store, updates, tools) use a custom deep-navy theme with a cyan-green accent, square buttons with thick borders and an accent title bar.
+- **No "Anycubic" text on Rinkhals screens**: model names are shown as e.g. "Kobra 3 V2" and the stock firmware section is labelled "Stock firmware".
+- **Unlocked by default**: SSH and ADB start with the system, and the key apps are enabled out of the box - Moonraker, Mainsail, Fluidd, Remote display (VNC/noVNC), hostname/mDNS discovery, camera streamer (monitor) and the Rinkhals web/App Store. Heavier optional apps stay one tap away in Manage apps, because the printer CPU/RAM is weak and enabling literally everything at once causes slowdowns.
+- Everything else (apps system, OTA updates, stock features) works as upstream.
+
+## Honest limits
+
+The main print screen is drawn by the closed stock `K3SysUi` binary. Its Anycubic logo/text cannot be permanently and safely removed by an overlay; it can only be recolored/restyled with runtime patches (see the Kobra GUI project) while keeping the stock binary intact. This fork never modifies the stock binary on disk.
+
+## Back to stock
+
+Disable Rinkhals with the `.disable-rinkhals` file, uninstall it from the Rinkhals installer tools, or install a stock firmware update - the printer returns to the stock system. The stock binary is restored after every boot by design.
+
+---
+
 [![Discord](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdiscord.com%2Fapi%2Finvites%2FbQcrsteFGU%3Fwith_counts%3Dtrue&query=%24.approximate_member_count&logo=discord&logoColor=white&label=Discord&suffix=%20members&color=%235865F2)](https://discord.gg/bQcrsteFGU) [![Downloads](https://img.shields.io/github/downloads/rinkhals-community/Rinkhals/total?label=Downloads&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBMaWNlbnNlOiBQRC4gTWFkZSBieSBzdGVwaGVuaHV0Y2hpbmdzOiBodHRwczovL2dpdGh1Yi5jb20vc3RlcGhlbmh1dGNoaW5ncy9taWNyb25zIC0tPgo8c3ZnIGZpbGw9IiNmZmZmZmYiIHdpZHRoPSI4MDBweCIgaGVpZ2h0PSI4MDBweCIgdmlld0JveD0iMCAwIDUxMiA1MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgPjx0aXRsZT5kb3dubG9hZDwvdGl0bGU%2BPHBhdGggZD0iTTIzMiA2NEwyODAgNjQgMjgwIDIxNCAyNzcgMjcwIDMwMCAyNDIgMzU2IDE4OSAzODggMjIxIDI1NiAzNTMgMTI0IDIyMSAxNTYgMTg5IDIxMiAyNDIgMjM1IDI3MCAyMzIgMjE0IDIzMiA2NFpNNjQgNDAwTDQ0OCA0MDAgNDQ4IDQ0OCA2NCA0NDggNjQgNDAwWiIgLz48L3N2Zz4%3D)](https://github.com/rinkhals-community/Rinkhals/releases) [![Firmwares](https://img.shields.io/badge/Stock%20firmwares-blue?logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPCEtLSBMaWNlbnNlOiBQRC4gTWFkZSBieSBzdGVwaGVuaHV0Y2hpbmdzOiBodHRwczovL2dpdGh1Yi5jb20vc3RlcGhlbmh1dGNoaW5ncy9taWNyb25zIC0tPgo8c3ZnIGZpbGw9IiNmZmZmZmYiIHdpZHRoPSI4MDBweCIgaGVpZ2h0PSI4MDBweCIgdmlld0JveD0iMCAwIDUxMiA1MTIiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgPjx0aXRsZT5kb3dubG9hZDwvdGl0bGU%2BPHBhdGggZD0iTTIzMiA2NEwyODAgNjQgMjgwIDIxNCAyNzcgMjcwIDMwMCAyNDIgMzU2IDE4OSAzODggMjIxIDI1NiAzNTMgMTI0IDIyMSAxNTYgMTg5IDIxMiAyNDIgMjM1IDI3MCAyMzIgMjE0IDIzMiA2NFpNNjQgNDAwTDQ0OCA0MDAgNDQ4IDQ0OCA2NCA0NDggNjQgNDAwWiIgLz48L3N2Zz4%3D)](https://rinkhals.firmwareforge.org) [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/rinkhals-community/Rinkhals)
 
 

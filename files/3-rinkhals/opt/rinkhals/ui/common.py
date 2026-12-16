@@ -109,7 +109,7 @@ ASSETS_PATH = os.path.join(SCRIPT_PATH, 'assets')
 
 USING_SIMULATOR = lv.helpers.is_windows()
 
-SIMULATED_MODEL = 'Anycubic Kobra'
+SIMULATED_MODEL = 'Kobra'
 SIMULATED_MODEL_CODE = 'K3'
 SIMULATED_RINKHALS_VERSION = '20250424_01'
 SIMULATED_FIRMWARE_VERSION = '1.2.3.4'
@@ -138,22 +138,22 @@ class PrinterInfo:
             model_id = api_config['cloud']['modelId']
 
             if model_id == '20021':
-                printer_info.model = 'Anycubic Kobra 2 Pro'
+                printer_info.model = 'Kobra 2 Pro'
                 printer_info.model_code = 'K2P'
             elif model_id == '20024':
-                printer_info.model = 'Anycubic Kobra 3'
+                printer_info.model = 'Kobra 3'
                 printer_info.model_code = 'K3'
             elif model_id == '20025':
-                printer_info.model = 'Anycubic Kobra S1'
+                printer_info.model = 'Kobra S1'
                 printer_info.model_code = 'KS1'
             elif model_id == '20026':
-                printer_info.model = 'Anycubic Kobra 3 Max'
+                printer_info.model = 'Kobra 3 Max'
                 printer_info.model_code = 'K3M'
             elif model_id == '20027':
-                printer_info.model = 'Anycubic Kobra 3 V2'
+                printer_info.model = 'Kobra 3 V2'
                 printer_info.model_code = 'K3V2'
             elif model_id == '20029':
-                printer_info.model = 'Anycubic Kobra S1 Max'
+                printer_info.model = 'Kobra S1 Max'
                 printer_info.model_code = 'KS1M'
         except:
             return None
@@ -1058,7 +1058,7 @@ class BaseApp:
                 panel_title.set_style_bg_opa(lv.OPA._10, lv.STATE.DEFAULT)
 
                 label_rinkhals = lvr.title(panel_title)
-                label_rinkhals.set_text('Anycubic')
+                label_rinkhals.set_text('Stock firmware')
 
             panel_current = lvr.panel(panel_firmware)
             if panel_current:
