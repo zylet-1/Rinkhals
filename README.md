@@ -2,6 +2,19 @@
 
 A custom fork of [rinkhals-community/Rinkhals](https://github.com/rinkhals-community/Rinkhals) that turns the printer into a Rinkhals-branded system from the first boot screen.
 
+> **Install from the `.swu` package, Kobra 3 V2 (k3v2) only.** Everything in
+> this fork is delivered as a `.swu` package (variant `k2p-k3`) and currently
+> targets only the **Kobra 3 V2**. Other models are not supported for now.
+> Copy the `.swu` file to a FAT32 USB drive as `aGVscF9zb3Nf/update.swu`,
+> plug it into the powered-on Kobra 3 V2 and wait for the beep.
+>
+> **Try it first in the browser emulator:**
+> <https://zylet-1.github.io/Rinkhals/emu/> - the 272x480 touchscreen exactly
+> as the `.swu` package installs it on the Kobra 3 V2, with clickable
+> Home / Settings / Manage apps / App Store screens, all selectable
+> backgrounds and the **Web** browser button. Pure HTML/CSS/JS, no
+> dependencies, works offline after loading.
+
 ## What this fork changes
 
 - **Rinkhals branding everywhere Rinkhals draws the screen**: the startup splash shows the Rinkhals logo, and all LVGL screens (installer, Manage apps, App Store, updates, tools) use a custom deep-navy theme with a cyan-green accent, square buttons with thick borders and an accent title bar.

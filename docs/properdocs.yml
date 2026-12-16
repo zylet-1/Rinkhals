@@ -1,9 +1,9 @@
 site_name: Rinkhals Documentation
-site_url: https://rinkhals-community.github.io/Rinkhals/
+site_url: https://zylet-1.github.io/Rinkhals/
 
-repo_url: https://github.com/rinkhals-community/Rinkhals
-repo_name: rinkhals-community/Rinkhals
-edit_uri: edit/master/docs/docs/
+repo_url: https://github.com/zylet-1/Rinkhals
+repo_name: zylet-1/Rinkhals
+edit_uri: edit/custom/docs/docs/
 
 copyright: MIT License
 

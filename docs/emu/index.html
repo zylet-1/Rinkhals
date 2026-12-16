@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rinkhals Custom Emulator - Kobra 3 V2 (.swu)</title>
+<meta name="description" content="Browser emulator of the Rinkhals Custom touchscreen as installed from the .swu package for the Kobra 3 V2 (k3v2) only.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#050914;color:#eaf4ff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:18px 12px 28px}
+  h1{font-size:20px;margin:0 0 4px;text-align:center}
+  .sub{color:#9fc3e8;font-size:13px;text-align:center;max-width:560px;margin:0 0 14px;line-height:1.45}
+  .sub b{color:#00e6b4}
+  .wrap{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  /* Printer body */
+  .printer{background:linear-gradient(160deg,#1b2436,#0b1120);border:2px solid #2b3a57;border-radius:26px;padding:16px 14px 12px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+  .printer .brand{text-align:center;font-weight:800;letter-spacing:.22em;font-size:12px;color:#cfe6ff;margin-bottom:10px}
+  .printer .brand span{color:#00e6b4}
+  /* 272x480 touchscreen, scaled up */
+  .screen{width:272px;height:480px;border-radius:10px;overflow:hidden;position:relative;border:3px solid #000;transform-origin:top left}
+  @media(min-width:520px){.screen{transform:scale(1.35);margin-bottom:168px;margin-right:96px}}
+  .screen .bg{position:absolute;inset:0;transition:background .3s}
+  .screen .pattern{position:absolute;inset:0;opacity:.35;pointer-events:none}
+  .ui{position:absolute;inset:0;display:flex;flex-direction:column;color:var(--text)}
+  .titlebar{background:var(--title);border-bottom:3px solid var(--primary);padding:8px 10px;display:flex;align-items:center;gap:8px;min-height:44px}
+  .logo{width:26px;height:26px;flex:0 0 auto}
+  .titlebar .t{font-weight:800;font-size:15px;line-height:1.1}
+  .titlebar .s{font-size:10px;color:var(--subtitle)}
+  .clock{margin-left:auto;font-size:12px;font-weight:700;color:var(--subtitle)}
+  .body{flex:1;overflow-y:auto;padding:10px;scrollbar-width:none}
+  .body::-webkit-scrollbar{display:none}
+  .card{background:rgba(0,0,0,.28);border:2px solid var(--secondary);border-radius:var(--radius);padding:10px;margin-bottom:10px}
+  .light .card{background:rgba(255,255,255,.65)}
+  .temps{display:flex;gap:8px}
+  .temp{flex:1;text-align:center}
+  .temp .v{font-size:22px;font-weight:800}
+  .temp .l{font-size:10px;color:var(--subtitle);text-transform:uppercase;letter-spacing:.08em}
+  .status{font-size:13px}
+  .status b{color:var(--primary)}
+  .bar{height:10px;background:rgba(127,127,127,.35);border-radius:5px;overflow:hidden;margin-top:6px}
+  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--secondary));transition:width .4s}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  button{font:inherit;cursor:pointer}
+  .btn{background:rgba(0,0,0,.30);color:var(--text);border:var(--bw) solid var(--primary);border-radius:var(--radius);padding:12px 6px;font-weight:800;font-size:14px;box-shadow:0 0 10px rgba(0,0,0,.35)}
+  .light .btn{background:rgba(255,255,255,.7)}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(180deg,var(--primary),var(--secondary));color:#04121f;border-color:#fff}
+  .btn.wide{grid-column:1/-1}
+  .btn small{display:block;font-weight:600;font-size:10px;opacity:.8;margin-top:2px}
+  .row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:rgba(0,0,0,.28);color:var(--text);border:2px solid var(--secondary);border-radius:var(--radius);padding:10px;margin-bottom:8px;font-size:13px;font-weight:700}
+  .light .row{background:rgba(255,255,255,.65)}
+  .row small{display:block;font-weight:500;color:var(--subtitle);font-size:11px}
+  .row .grow{flex:1}
+  .pill{font-size:10px;font-weight:800;padding:3px 8px;border-radius:99px;background:var(--primary);color:#04121f;white-space:nowrap}
+  .pill.off{background:#5a6b80;color:#fff}
+  .swatches{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sw{height:54px;border-radius:8px;border:3px solid rgba(255,255,255,.55);color:#fff;font-size:11px;font-weight:800;text-shadow:0 1px 3px #000;padding:6px;text-align:left}
+  .sw.sel{border-color:#fff;box-shadow:0 0 0 2px var(--primary),0 0 14px var(--primary)}
+  .nav{display:flex;background:var(--title);border-top:3px solid var(--primary)}
+  .nav button{flex:1;background:none;border:0;color:var(--subtitle);padding:9px 2px 8px;font-size:10px;font-weight:800}
+  .nav button .ic{display:block;font-size:17px;line-height:1.15}
+  .nav button.on{color:var(--primary)}
+  .addr{display:flex;gap:6px;margin-bottom:8px}
+  .addr input{flex:1;min-width:0;padding:9px;border-radius:var(--radius);border:2px solid var(--secondary);background:rgba(0,0,0,.35);color:var(--text);font-size:12px}
+  .light .addr input{background:#fff}
+  .addr button{padding:9px 10px}
+  .webtools{display:flex;gap:6px;margin-bottom:8px}
+  .webtools .btn{flex:1;padding:8px 2px;font-size:12px}
+  iframe.web{width:100%;height:250px;border:2px solid var(--secondary);border-radius:var(--radius);background:#fff}
+  .reader{font-size:13px;line-height:1.5}
+  .reader h3{margin:4px 0 6px;font-size:16px}
+  .note{font-size:11px;color:var(--subtitle);line-height:1.45}
+  .toast{position:absolute;left:14px;right:14px;bottom:64px;background:#04121f;color:#fff;border:2px solid var(--primary);border-radius:10px;padding:9px 11px;font-size:12px;font-weight:700;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s;z-index:5}
+  .toast.show{opacity:1}
+  /* Side panel */
+  .panel{max-width:330px;background:#0b1426;border:1px solid #22355a;border-radius:16px;padding:16px}
+  .panel h2{font-size:15px;margin:0 0 8px}
+  .panel p,.panel li{font-size:13px;color:#b9d4f2;line-height:1.55}
+  .panel ul{padding-left:18px;margin:8px 0}
+  .panel code{background:#13223f;padding:1px 5px;border-radius:5px;color:#8ff5d8}
+  .panel a{color:#00c8ff}
+  .tag{display:inline-block;background:#00e6b4;color:#04121f;font-weight:800;font-size:11px;border-radius:99px;padding:3px 9px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<h1>Rinkhals Custom Emulator</h1>
+<p class="sub">The printer touchscreen exactly as the <b>.swu</b> package installs it -
+<b>Kobra 3 V2 (k3v2) only</b>. Tap the screen: change backgrounds, open Settings,
+Manage apps, the App Store and the <b>Web</b> browser.</p>
+
+<div class="wrap">
+  <div class="printer">
+    <div class="brand">RINK<span>HALS</span> CUSTOM</div>
+    <div class="screen" id="screen">
+      <div class="bg" id="bg"></div>
+      <div class="pattern" id="pattern"></div>
+      <div class="ui" id="ui"></div>
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <aside class="panel">
+    <span class="tag">.swu &middot; Kobra 3 V2 (k3v2) only</span>
+    <h2>Install on a real printer</h2>
+    <p>This emulator shows the system installed by the Rinkhals Custom
+    <b>.swu</b> package for the <b>Kobra 3 V2</b> (package variant
+    <code>k2p-k3</code>). Other models are not supported by this fork for now.</p>
+    <ul>
+      <li>Copy the <code>.swu</code> file to a FAT32 USB drive as
+      <code>aGVscF9zb3Nf/update.swu</code></li>
+      <li>Plug it into the powered-on Kobra 3 V2 and wait for the beep</li>
+      <li>Pick the background in Manage apps &gt; Rinkhals Custom</li>
+      <li>Open the browser with Settings &gt; <b>Web</b></li>
+    </ul>
+    <p>Unlocked by the .swu install: SSH, ADB, Moonraker, Mainsail, Fluidd,
+    Remote display, App Store, G-code macros (BEEP, PARK, M600, PID, mesh)
+    and the selectable backgrounds you can try here.</p>
+    <p><a href="https://github.com/zylet-1/Rinkhals/tree/custom">Rinkhals Custom fork on GitHub</a></p>
+  </aside>
+</div>
+
+<script>
+"use strict";
+/* Palettes mirror ui/backgrounds.py in the fork - same names and colors. */
+const BACKGROUNDS = {
+  "custom-navy":            {display:"Rinkhals Custom (deep navy)", bg:[0,18,48],    to:[0,64,96],    primary:[0,230,180],  secondary:[0,160,255],  text:[255,255,255], sub:[170,220,255], title:[0,10,32],    radius:2,  bw:3, pattern:"gradient"},
+  "geometry-dash":          {display:"Geometry Dash menu",          bg:[0,26,77],    to:[0,8,20],     primary:[0,230,118],  secondary:[0,191,255],  text:[255,255,255], sub:[160,220,255], title:[0,13,46],    radius:2,  bw:5, pattern:"grid"},
+  "geometry-dash-christmas":{display:"Geometry Dash Christmas",     bg:[8,40,24],    to:[60,8,16],    primary:[0,200,83],   secondary:[255,64,64],  text:[255,255,255], sub:[200,255,220], title:[6,28,16],    radius:2,  bw:5, pattern:"dots"},
+  "neon-night":             {display:"Neon Night",                  bg:[5,0,16],     to:[32,0,64],    primary:[255,46,166], secondary:[0,229,255],  text:[255,255,255], sub:[220,180,255], title:[10,0,28],    radius:8,  bw:3, pattern:"stripes"},
+  "minecraft":              {display:"Minecraft blocks",            bg:[32,48,24],   to:[64,44,24],   primary:[96,200,64],  secondary:[160,112,64], text:[255,255,255], sub:[210,235,190], title:[24,36,18],   radius:0,  bw:4, pattern:"checker"},
+  "clean-light":            {display:"Clean Light",                 bg:[238,242,246],to:[214,224,234],primary:[0,128,200],  secondary:[0,180,140],  text:[24,32,40],    sub:[90,105,120],  title:[226,233,240],radius:12, bw:2, pattern:"gradient", light:true}
+};
+const rgb = a => "rgb(" + a.join(",") + ")";
+const state = {
+  screen:"home", background:"custom-navy",
+  nozzle:24, bed:23, nozzleTarget:0, bedTarget:0,
+  printing:false, paused:false, progress:0, layer:0,
+  apps:[
+    ["Moonraker","Printer API :7125",true],["Mainsail","Web UI :4409",true],
+    ["Fluidd","Web UI :4408",true],["Remote display","VNC :5900 / noVNC :5800",true],
+    ["SSH + ADB","Shell access",true],["App Store","Install more apps",true],
+    ["Rinkhals Custom","Backgrounds + Web + macros",true],
+    ["Tailscale","Tailnet access",false],["OctoEverywhere","Remote monitoring",false]
+  ],
+  store:[
+    ["Kobra Sleep","Sleep/wake + screen + touch :7130"],["STL AutoPrint","STL to G-code :7131"],
+    ["Kobra GUI","Whole-screen themes :7137"],["UDisk Share","Printer disk :7138"],
+    ["Tailscale","Join your tailnet"],["Cloudflare Tunnel","Public tunnel (careful!)"]
+  ],
+  webUrl:"", webHistory:[]
+};
+const $ = id => document.getElementById(id);
+const ui = $("ui"), screenEl = $("screen");
+
+function applyBackground(name){
+  state.background = name;
+  const p = BACKGROUNDS[name];
+  $("bg").style.background = "linear-gradient(180deg," + rgb(p.bg) + "," + rgb(p.to) + ")";
+  const pat = {
+    gradient:"none",
+    grid:"repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,transparent 1px 24px)",
+    dots:"radial-gradient(rgba(255,255,255,.55) 1.6px,transparent 1.7px)",
+    stripes:"repeating-linear-gradient(45deg,rgba(255,255,255,.10) 0 8px,transparent 8px 20px)",
+    checker:"repeating-conic-gradient(rgba(255,255,255,.10) 0 25%,transparent 0 50%)"
+  }[p.pattern];
+  const patEl = $("pattern");
+  patEl.style.backgroundImage = pat;
+  patEl.style.backgroundSize = p.pattern==="dots" ? "22px 22px" : p.pattern==="checker" ? "36px 36px" : "auto";
+  const s = screenEl.style;
+  s.setProperty("--primary", rgb(p.primary));
+  s.setProperty("--secondary", rgb(p.secondary));
+  s.setProperty("--text", rgb(p.text));
+  s.setProperty("--subtitle", rgb(p.sub));
+  s.setProperty("--title", rgb(p.title));
+  s.setProperty("--radius", p.radius + "px");
+  s.setProperty("--bw", p.bw + "px");
+  screenEl.classList.toggle("light", !!p.light);
+}
+let toastTimer;
+function toast(msg){
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(()=>t.classList.remove("show"), 2200);
+}
+const logo = '<svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L42 20 L34 44 L14 44 L6 20 Z" fill="none" stroke="var(--primary)" stroke-width="4"/><circle cx="18" cy="22" r="3.4" fill="var(--primary)"/><circle cx="30" cy="22" r="3.4" fill="var(--secondary)"/><path d="M16 34 Q24 28 32 34" fill="none" stroke="var(--text)" stroke-width="3" stroke-linecap="round"/></svg>';
+function clock(){ const d=new Date(); return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0"); }
+function header(title, sub){
+  return '<div class="titlebar">' + logo + '<div><div class="t">' + title + '</div><div class="s">' + sub + '</div></div><div class="clock">' + clock() + '</div></div>';
+}
+function nav(active){
+  const items = [["home","⌂","Home"],["settings","⚙","Settings"],["apps","▦","Apps"],["store","⬇","Store"],["web","◎","Web"]];
+  return '<div class="nav">' + items.map(([id,ic,label]) =>
+    '<button data-go="' + id + '" class="' + (active===id?"on":"") + '"><span class="ic">' + ic + '</span>' + label + '</button>').join("") + '</div>';
+}
+function go(screen){ state.screen = screen; render(); }
+
+function viewHome(){
+  const st = state.printing ? (state.paused ? "Paused" : "Printing demo.gcode") : "Ready";
+  return header("Rinkhals Custom","Kobra 3 V2 &middot; .swu install") +
+  '<div class="body">' +
+    '<div class="card temps">' +
+      '<div class="temp"><div class="v" id="t-nozzle">' + Math.round(state.nozzle) + '°</div><div class="l">Nozzle / ' + state.nozzleTarget + '°</div></div>' +
+      '<div class="temp"><div class="v" id="t-bed">' + Math.round(state.bed) + '°</div><div class="l">Bed / ' + state.bedTarget + '°</div></div>' +
+    '</div>' +
+    '<div class="card status">Status: <b>' + st + '</b>' +
+      (state.printing ? '<div class="bar"><i id="pbar" style="width:' + state.progress + '%"></i></div><div class="note">Layer <span id="player">' + state.layer + '</span> / 120 &middot; <span id="ppct">' + Math.floor(state.progress) + '</span>%</div>' : '<div class="note">ACE Pro slot 3 &middot; PLA loaded &middot; Moonraker :7125</div>') +
+    '</div>' +
+    '<div class="grid">' +
+      (state.printing
+        ? '<button class="btn primary" data-act="pause">' + (state.paused?"Resume":"Pause") + '</button><button class="btn" data-act="cancel">Cancel</button>'
+        : '<button class="btn primary wide" data-act="print">▶ Print<small>demo.gcode from UDisk</small></button>') +
+      '<button class="btn" data-go="apps">Manage apps<small>backgrounds, services</small></button>' +
+      '<button class="btn" data-go="store">App Store<small>install .swu apps</small></button>' +
+      '<button class="btn" data-go="settings">Settings<small>Web button inside</small></button>' +
+      '<button class="btn" data-go="web">Web<small>built-in browser</small></button>' +
+      '<button class="btn" data-act="heat">Heat PLA<small>210° / 60°</small></button>' +
+      '<button class="btn" data-act="beep">BEEP<small>M300 macro</small></button>' +
+    '</div>' +
+  '</div>' + nav("home");
+}
+function viewSettings(){
+  const rows = [
+    ["web","◎ Web","Built-in lightweight browser"],
+    ["backgrounds","▦ Screen background", BACKGROUNDS[state.background].display],
+    ["apps","▦ Manage apps","Services unlocked by .swu"],
+    ["store","⬇ App Store","More Rinkhals apps"],
+    ["","⌂ Network","Wi-Fi + Tailscale ready"],
+    ["","⚙ Stock firmware","1.1.2.8 (do not update past Rinkhals support)"],
+    ["","ℹ About","Rinkhals Custom &middot; Kobra 3 V2 (k3v2) &middot; .swu"]
+  ];
+  return header("Settings","Rinkhals Custom") + '<div class="body">' +
+    rows.map(([goTo,t,s]) => '<button class="row" ' + (goTo ? 'data-go="' + goTo + '"' : 'data-act="soon"') + '><span class="grow">' + t + '<small>' + s + '</small></span><span>›</span></button>').join("") +
+    '<p class="note">Everything here is what the .swu package installs on the Kobra 3 V2. This emulator runs fully in your browser.</p>' +
+  '</div>' + nav("settings");
+}
+function viewBackgrounds(){
+  return header("Screen background","Manage apps &gt; Rinkhals Custom") + '<div class="body">' +
+    '<div class="swatches">' + Object.entries(BACKGROUNDS).map(([id,p]) =>
+      '<button class="sw' + (state.background===id?" sel":"") + '" data-bg="' + id + '" style="background:linear-gradient(160deg,' + rgb(p.bg) + ',' + rgb(p.to) + ');border-bottom:6px solid ' + rgb(p.primary) + '">' + p.display + '</button>').join("") +
+    '</div><p class="note">On the printer the choice applies after restarting the Rinkhals UI. Here it applies instantly.</p>' +
+  '</div>' + nav("apps");
+}
+function viewApps(){
+  return header("Manage apps","Unlocked by .swu install") + '<div class="body">' +
+    '<button class="row" data-go="backgrounds"><span class="grow">Rinkhals Custom<small>Screen background: ' + state.background + '</small></span><span class="pill">ON</span></button>' +
+    state.apps.map(([name,desc,on],i) =>
+      '<button class="row" data-app="' + i + '"><span class="grow">' + name + '<small>' + desc + '</small></span><span class="pill' + (on?"":" off") + '">' + (on?"ON":"OFF") + '</span></button>').join("") +
+    '<p class="note">Tap an app to enable/disable it in the emulator. Heavy optional apps stay off by default on the real printer.</p>' +
+  '</div>' + nav("apps");
+}
+function viewStore(){
+  return header("App Store","Rinkhals apps (.swu)") + '<div class="body">' +
+    state.store.map(([name,desc]) =>
+      '<button class="row" data-act="install" data-name="' + name + '"><span class="grow">' + name + '<small>' + desc + '</small></span><span class="pill">GET</span></button>').join("") +
+    '<p class="note">Apps install as .swu packages. This fork targets the Kobra 3 V2 (k3v2) only.</p>' +
+  '</div>' + nav("store");
+}
+const BOOKMARKS = [
+  ["Rinkhals Custom fork","https://github.com/zylet-1/Rinkhals/tree/custom"],
+  ["Mainsail (this printer)","http://kobra-3-v2:4409/"],
+  ["Example","https://example.com/"]
+];
+function viewWeb(){
+  const frame = state.webUrl
+    ? '<iframe class="web" sandbox="allow-scripts allow-same-origin" src="' + state.webUrl.replace(/"/g,"&quot;") + '"></iframe>' +
+      '<p class="note">Emulator preview in an iframe. On the printer, Web is a lightweight reader (no JavaScript/video/logins). If a site blocks embedding, it stays blank here.</p>'
+    : '<div class="card reader"><h3>Web</h3><p>Type an address or search words, or pick a bookmark. On the Kobra 3 V2 this opens the built-in lightweight browser from the .swu install.</p></div>' +
+      BOOKMARKS.map(([t,u]) => '<button class="row" data-web="' + u + '"><span class="grow">' + t + '<small>' + u + '</small></span><span>›</span></button>').join("");
+  return header("Web","Lightweight browser") + '<div class="body">' +
+    '<div class="addr"><input id="addr" placeholder="Address or search" value="' + state.webUrl.replace(/"/g,"&quot;") + '"><button class="btn primary" data-act="open">Go</button></div>' +
+    '<div class="webtools"><button class="btn" data-act="back">← Back</button><button class="btn" data-act="reload">↻ Reload</button><button class="btn" data-act="webhome">⌂ Home</button></div>' +
+    frame +
+  '</div>' + nav("web");
+}
+function render(){
+  const views = {home:viewHome, settings:viewSettings, backgrounds:viewBackgrounds, apps:viewApps, store:viewStore, web:viewWeb};
+  ui.innerHTML = (views[state.screen] || viewHome)();
+}
+function openWeb(raw){
+  let url = (raw || "").trim();
+  if (!url) return;
+  if (!/^https?:\/\//i.test(url)) {
+    url = /\./.test(url) && !/\s/.test(url) ? "https://" + url
+        : "https://duckduckgo.com/?q=" + encodeURIComponent(url);
+  }
+  if (state.webUrl) state.webHistory.push(state.webUrl);
+  state.webUrl = url; render();
+}
+ui.addEventListener("click", e => {
+  const goBtn = e.target.closest("[data-go]");
+  if (goBtn) return go(goBtn.dataset.go);
+  const bgBtn = e.target.closest("[data-bg]");
+  if (bgBtn) { applyBackground(bgBtn.dataset.bg); render(); return toast("Background: " + bgBtn.dataset.bg); }
+  const appBtn = e.target.closest("[data-app]");
+  if (appBtn) { const a = state.apps[+appBtn.dataset.app]; a[2] = !a[2]; render(); return toast(a[0] + (a[2] ? " enabled" : " disabled")); }
+  const webBtn = e.target.closest("[data-web]");
+  if (webBtn) return openWeb(webBtn.dataset.web);
+  const actBtn = e.target.closest("[data-act]");
+  if (!actBtn) return;
+  const act = actBtn.dataset.act;
+  if (act === "print") { state.printing = true; state.paused = false; state.progress = 0; state.layer = 1; state.nozzleTarget = 210; state.bedTarget = 60; render(); toast("Printing demo.gcode (simulated)"); }
+  else if (act === "pause") { state.paused = !state.paused; render(); }
+  else if (act === "cancel") { state.printing = false; state.nozzleTarget = 0; state.bedTarget = 0; render(); toast("Print cancelled"); }
+  else if (act === "heat") { state.nozzleTarget = 210; state.bedTarget = 60; render(); toast("Heating PLA 210° / 60°"); }
+  else if (act === "beep") { toast("♪ BEEP - M300 macro"); try { const ctx = new (window.AudioContext||window.webkitAudioContext)(); const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g).connect(ctx.destination); o.start(); o.stop(ctx.currentTime + .18); } catch(_){} }
+  else if (act === "install") toast(actBtn.dataset.name + ": .swu install (simulated)");
+  else if (act === "soon") toast("Emulator: nothing to change here");
+  else if (act === "open") openWeb(document.getElementById("addr").value);
+  else if (act === "back") { state.webUrl = state.webHistory.pop() || ""; render(); }
+  else if (act === "reload") render();
+  else if (act === "webhome") { state.webUrl = ""; state.webHistory = []; render(); }
+});
+ui.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.id === "addr") openWeb(e.target.value);
+});
+/* Simulated printer: temperatures drift to targets, print progresses. */
+setInterval(() => {
+  const drift = (cur, target, room) => cur + ((target || room) - cur) * 0.12 + (Math.random() - .5) * .4;
+  state.nozzle = drift(state.nozzle, state.nozzleTarget, 24);
+  state.bed = drift(state.bed, state.bedTarget, 23);
+  if (state.printing && !state.paused) {
+    state.progress = Math.min(100, state.progress + .7);
+    state.layer = Math.min(120, 1 + Math.floor(state.progress * 1.19));
+    if (state.progress >= 100) { state.printing = false; state.nozzleTarget = 0; state.bedTarget = 0; toast("Print finished ♪"); render(); }
+  }
+  const n = document.getElementById("t-nozzle"), b = document.getElementById("t-bed");
+  if (n) n.textContent = Math.round(state.nozzle) + "°";
+  if (b) b.textContent = Math.round(state.bed) + "°";
+  const bar = document.getElementById("pbar"), pct = document.getElementById("ppct"), lay = document.getElementById("player");
+  if (bar) bar.style.width = state.progress + "%";
+  if (pct) pct.textContent = Math.floor(state.progress);
+  if (lay) lay.textContent = state.layer;
+}, 900);
+applyBackground("custom-navy");
+render();
+</script>
+</body>
+</html>
