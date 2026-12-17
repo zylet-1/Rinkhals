@@ -76,7 +76,7 @@
   .panel{max-width:330px;background:#0b1426;border:1px solid #22355a;border-radius:16px;padding:16px}
   .panel h2{font-size:15px;margin:0 0 8px}
   .panel p,.panel li{font-size:13px;color:#b9d4f2;line-height:1.55}
-  .panel ul{padding-left:18px;margin:8px 0}
+  .panel ul,.panel ol{padding-left:18px;margin:8px 0}
   .panel code{background:#13223f;padding:1px 5px;border-radius:5px;color:#8ff5d8}
   .panel a{color:#00c8ff}
   .tag{display:inline-block;background:#00e6b4;color:#04121f;font-weight:800;font-size:11px;border-radius:99px;padding:3px 9px;margin-bottom:8px}
@@ -108,13 +108,21 @@ Manage apps, the App Store and the <b>Web</b> browser.</p>
     <p>This emulator shows the system installed by the Rinkhals Custom
     <b>.swu</b> package for the <b>Kobra 3 V2</b> (package variant
     <code>k2p-k3</code>). Other models are not supported by this fork for now.</p>
-    <ul>
-      <li>Copy the <code>.swu</code> file to a FAT32 USB drive as
+    <p><b>Standard .swu USB install</b> - works straight from the stock
+    Anycubic firmware, no version picker needed:</p>
+    <ol>
+      <li>Format a USB drive <b>FAT32</b> with an <b>MBR</b> partition
+      table (GPT does not work)</li>
+      <li>Create the folder <code>aGVscF9zb3Nf</code> on the drive</li>
+      <li>Copy the downloaded file into that folder renamed exactly to
+      <code>update.swu</code>, so the path is
       <code>aGVscF9zb3Nf/update.swu</code></li>
-      <li>Plug it into the powered-on Kobra 3 V2 and wait for the beep</li>
-      <li>Pick the background in Manage apps &gt; Rinkhals Custom</li>
-      <li>Open the browser with Settings &gt; <b>Web</b></li>
-    </ul>
+      <li>Turn the Kobra 3 V2 on, leave it on the home screen, not
+      printing, and plug the USB drive in</li>
+      <li>Wait: the printer installs the .swu by itself and reboots</li>
+      <li>After the reboot pick the background in Manage apps &gt;
+      Rinkhals Custom and open the browser with Settings &gt; <b>Web</b></li>
+    </ol>
     <p>Unlocked by the .swu install: SSH, ADB, Moonraker, Mainsail, Fluidd,
     Remote display, App Store, G-code macros (BEEP, PARK, M600, PID, mesh)
     and the selectable backgrounds you can try here.</p>
